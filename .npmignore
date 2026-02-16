@@ -1,0 +1,44 @@
+# Source files (only include dist)
+src/
+tests/
+*.test.ts
+*.spec.ts
+
+# Configuration files
+tsconfig.json
+tsconfig.build.json
+jest.config.js
+.eslintrc.json
+.prettierrc
+.prettierignore
+.eslintignore
+
+# Development files
+.git/
+.gitignore
+.cursor/
+.vscode/
+.idea/
+
+# Documentation (keep README and LICENSE)
+docs/
+examples/
+*.md
+!README.md
+
+# Testing
+coverage/
+.nyc_output/
+tests/
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+
+# Other
+node_modules/
+*.log
+.env
+.env.local
+
