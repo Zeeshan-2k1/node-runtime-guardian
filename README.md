@@ -66,6 +66,7 @@ It is especially well-suited for:
 - **Thread Pool Saturation Detection**: Infer thread pool queue buildup
 - **Load Shedding**: Automatic request rejection when thresholds are exceeded
 - **Metrics Endpoint**: HTTP endpoint for runtime metrics
+- **Alerting**: Push warnings and anomalies to Slack, PagerDuty, or any webhook
 - **Plugin System**: Extensible architecture for custom integrations
 - **Worker Thread Pool**: Managed worker pool utility
 - **Zero Dependencies**: Uses only Node.js built-in modules
@@ -155,6 +156,7 @@ new Guardian(config?: GuardianConfig)
 - `getRejectionResponse(): { statusCode: number; message: string }` - Get rejection response
 - `trackRequest(): void` - Track incoming request
 - `trackRequestComplete(): void` - Track completed request
+- `getAlertManager(): AlertManager | null` - Get the alert manager instance
 
 #### Events
 
@@ -166,6 +168,8 @@ new Guardian(config?: GuardianConfig)
 - `threadPoolSaturated` - Emitted when thread pool is saturated
 - `protectionActivated` - Emitted when protection is activated
 - `protectionDeactivated` - Emitted when protection is deactivated
+- `alertSent` - Emitted when an alert is delivered successfully
+- `alertFailed` - Emitted when an alert delivery fails
 
 ### Configuration
 
@@ -211,6 +215,11 @@ interface GuardianConfig {
     enabled?: boolean;
     poolSize?: number; // Default: 4
     maxQueueSize?: number; // Default: 100
+  };
+  alerting?: {
+    enabled?: boolean;
+    cooldownMs?: number; // Default: 60000
+    channels: AlertChannelConfig[];
   };
 }
 ```
@@ -321,6 +330,39 @@ guardian.start();
 
 // Register plugin (would need plugin registry integration)
 // This is a conceptual example
+```
+
+### Alerting
+
+```typescript
+import { Guardian } from 'node-runtime-guardian';
+
+const guardian = new Guardian({
+  eventLoop: { thresholdMs: 100 },
+  memory: { driftDetectionEnabled: true },
+  alerting: {
+    enabled: true,
+    cooldownMs: 60000,
+    channels: [
+      {
+        type: 'slack',
+        webhookUrl: 'https://hooks.slack.com/services/T.../B.../xxx',
+        severityFilter: ['high', 'critical'],
+      },
+      {
+        type: 'pagerduty',
+        routingKey: 'your-integration-key',
+        severityFilter: ['critical'],
+      },
+      {
+        type: 'webhook',
+        url: 'https://your-api.com/alerts',
+      },
+    ],
+  },
+});
+
+guardian.start();
 ```
 
 ### Worker Pool

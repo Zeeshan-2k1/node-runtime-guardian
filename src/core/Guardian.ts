@@ -6,6 +6,7 @@ import { ThreadPoolMonitor } from './ThreadPoolMonitor';
 import { GCMonitor } from './GCMonitor';
 import { HeuristicEngine } from './HeuristicEngine';
 import { ProtectionLayer } from './ProtectionLayer';
+import { AlertManager } from '../alerting/AlertManager';
 
 /**
  * Main Guardian class that orchestrates all monitoring and protection
@@ -18,6 +19,7 @@ export class Guardian extends EventEmitter {
   private gcMonitor: GCMonitor;
   private heuristicEngine: HeuristicEngine;
   private protectionLayer: ProtectionLayer;
+  private alertManager: AlertManager | null = null;
   private isRunning = false;
   private metricsInterval: NodeJS.Timeout | null = null;
   private lastCPUTime = process.cpuUsage();
@@ -33,6 +35,9 @@ export class Guardian extends EventEmitter {
     this.gcMonitor = new GCMonitor(config.gc);
     this.heuristicEngine = new HeuristicEngine();
     this.protectionLayer = new ProtectionLayer(config.protection);
+    if (config.alerting?.enabled) {
+      this.alertManager = new AlertManager(this, config.alerting);
+    }
 
     // Wire up monitor events
     this.setupMonitorEvents();
@@ -62,6 +67,10 @@ export class Guardian extends EventEmitter {
     this.threadPoolMonitor.start();
     this.gcMonitor.start();
 
+    if (this.alertManager) {
+      this.alertManager.start();
+    }
+
     // Collect aggregated metrics periodically
     this.metricsInterval = setInterval(() => {
       this.collectAggregatedMetrics();
@@ -87,6 +96,10 @@ export class Guardian extends EventEmitter {
     if (this.metricsInterval) {
       clearInterval(this.metricsInterval);
       this.metricsInterval = null;
+    }
+
+    if (this.alertManager) {
+      this.alertManager.stop();
     }
 
     this.isRunning = false;

@@ -7,6 +7,7 @@
 - [Configuration Examples](#configuration-examples)
 - [Usage Patterns](#usage-patterns)
 - [Integration Examples](#integration-examples)
+- [Alerting](#alerting)
 - [Best Practices](#best-practices)
 - [Troubleshooting](#troubleshooting)
 
@@ -64,19 +65,19 @@ import { Guardian } from 'node-runtime-guardian';
 
 const guardian = new Guardian({
   eventLoop: {
-    thresholdMs: 100,        // Warn if event loop delay > 100ms
-    intervalMs: 1000,        // Check every second
+    thresholdMs: 100, // Warn if event loop delay > 100ms
+    intervalMs: 1000, // Check every second
   },
   memory: {
-    rssLimit: 512 * 1024 * 1024,  // 512MB RSS limit
-    driftDetectionEnabled: true,    // Detect memory leaks
+    rssLimit: 512 * 1024 * 1024, // 512MB RSS limit
+    driftDetectionEnabled: true, // Detect memory leaks
   },
   protection: {
     enabled: true,
     loadShedding: {
       enabled: true,
-      eventLoopThreshold: 200,     // Reject requests if delay > 200ms
-      memoryThreshold: 0.9,        // Reject if memory > 90% of heap
+      eventLoopThreshold: 200, // Reject requests if delay > 200ms
+      memoryThreshold: 0.9, // Reject if memory > 90% of heap
     },
   },
   metricsServer: {
@@ -98,24 +99,24 @@ guardian.start();
 const guardian = new Guardian({
   eventLoop: {
     enabled: true,
-    thresholdMs: 50,        // Lower threshold for dev
-    intervalMs: 500,        // More frequent checks
+    thresholdMs: 50, // Lower threshold for dev
+    intervalMs: 500, // More frequent checks
   },
   memory: {
     enabled: true,
     driftDetectionEnabled: true,
-    driftThreshold: 0.05,  // More sensitive to drift
+    driftThreshold: 0.05, // More sensitive to drift
   },
   gc: {
     enabled: true,
-    pressureThreshold: 0.5,  // Lower threshold
+    pressureThreshold: 0.5, // Lower threshold
   },
   threadPool: {
     enabled: true,
     saturationThreshold: 0.6,
   },
   protection: {
-    enabled: false,         // Disable protection in dev
+    enabled: false, // Disable protection in dev
   },
   metricsServer: {
     enabled: true,
@@ -156,8 +157,8 @@ const guardian = new Guardian({
   },
   memory: {
     enabled: true,
-    rssLimit: 1024 * 1024 * 1024,  // 1GB limit
-    heapLimit: 512 * 1024 * 1024,  // 512MB heap limit
+    rssLimit: 1024 * 1024 * 1024, // 1GB limit
+    heapLimit: 512 * 1024 * 1024, // 512MB heap limit
     driftDetectionEnabled: true,
   },
   gc: {
@@ -172,8 +173,8 @@ const guardian = new Guardian({
     enabled: true,
     loadShedding: {
       enabled: true,
-      eventLoopThreshold: 200,     // Aggressive protection
-      memoryThreshold: 0.85,       // Start shedding at 85%
+      eventLoopThreshold: 200, // Aggressive protection
+      memoryThreshold: 0.85, // Start shedding at 85%
       responseCode: 503,
       responseMessage: 'Service temporarily overloaded',
     },
@@ -181,7 +182,7 @@ const guardian = new Guardian({
   metricsServer: {
     enabled: true,
     port: 9090,
-    path: '/internal/metrics',     // Use internal path
+    path: '/internal/metrics', // Use internal path
   },
 });
 
@@ -219,22 +220,22 @@ const guardian = new Guardian({
   },
   memory: {
     enabled: true,
-    rssLimit: 256 * 1024 * 1024,      // 256MB strict limit
-    heapLimit: 128 * 1024 * 1024,     // 128MB heap limit
-    externalLimit: 50 * 1024 * 1024,  // 50MB external limit
+    rssLimit: 256 * 1024 * 1024, // 256MB strict limit
+    heapLimit: 128 * 1024 * 1024, // 128MB heap limit
+    externalLimit: 50 * 1024 * 1024, // 50MB external limit
     driftDetectionEnabled: true,
-    driftThreshold: 0.1,              // 10% growth triggers warning
+    driftThreshold: 0.1, // 10% growth triggers warning
   },
   gc: {
     enabled: true,
-    pressureThreshold: 0.6,           // Lower threshold for GC
+    pressureThreshold: 0.6, // Lower threshold for GC
   },
   protection: {
     enabled: true,
     loadShedding: {
       enabled: true,
       eventLoopThreshold: 300,
-      memoryThreshold: 0.8,           // Aggressive memory protection
+      memoryThreshold: 0.8, // Aggressive memory protection
       responseCode: 503,
     },
   },
@@ -257,8 +258,8 @@ guardian.on('memoryDrift', (warning) => {
 const guardian = new Guardian({
   eventLoop: {
     enabled: true,
-    thresholdMs: 200,        // Higher threshold for CPU work
-    intervalMs: 2000,        // Less frequent checks
+    thresholdMs: 200, // Higher threshold for CPU work
+    intervalMs: 2000, // Less frequent checks
   },
   memory: {
     enabled: true,
@@ -266,7 +267,7 @@ const guardian = new Guardian({
   },
   gc: {
     enabled: true,
-    pressureThreshold: 0.8,  // Higher GC pressure expected
+    pressureThreshold: 0.8, // Higher GC pressure expected
   },
   threadPool: {
     enabled: true,
@@ -276,8 +277,8 @@ const guardian = new Guardian({
     enabled: true,
     loadShedding: {
       enabled: true,
-      eventLoopThreshold: 500,  // Higher threshold before shedding
-      memoryThreshold: 0.95,     // Only shed at very high memory
+      eventLoopThreshold: 500, // Higher threshold before shedding
+      memoryThreshold: 0.95, // Only shed at very high memory
     },
   },
 });
@@ -296,7 +297,7 @@ const guardian = new Guardian({
   gc: { enabled: true },
   threadPool: { enabled: true },
   protection: {
-    enabled: false,  // No load shedding
+    enabled: false, // No load shedding
   },
   metricsServer: {
     enabled: true,
@@ -336,22 +337,22 @@ guardian.start();
 // Request tracking middleware
 app.use((req, res, next) => {
   guardian.trackRequest();
-  
+
   // Check if we should reject this request
   if (guardian.shouldRejectRequest()) {
     const response = guardian.getRejectionResponse();
     guardian.trackRequestComplete();
     return res.status(response.statusCode).json({
       error: response.message,
-      retryAfter: 5,  // Suggest retry after 5 seconds
+      retryAfter: 5, // Suggest retry after 5 seconds
     });
   }
-  
+
   // Track request completion
   res.on('finish', () => {
     guardian.trackRequestComplete();
   });
-  
+
   next();
 });
 
@@ -359,7 +360,7 @@ app.use((req, res, next) => {
 app.get('/health', (req, res) => {
   const metrics = guardian.getMetrics();
   const healthScore = guardian.getHealthScore();
-  
+
   if (healthScore > 0.7) {
     res.json({
       status: 'healthy',
@@ -396,7 +397,7 @@ guardian.start();
 // Add hook for request tracking
 fastify.addHook('onRequest', async (request, reply) => {
   guardian.trackRequest();
-  
+
   if (guardian.shouldRejectRequest()) {
     const response = guardian.getRejectionResponse();
     guardian.trackRequestComplete();
@@ -436,7 +437,7 @@ guardian.start();
 // Middleware for request tracking
 app.use(async (ctx, next) => {
   guardian.trackRequest();
-  
+
   if (guardian.shouldRejectRequest()) {
     const response = guardian.getRejectionResponse();
     guardian.trackRequestComplete();
@@ -444,7 +445,7 @@ app.use(async (ctx, next) => {
     ctx.body = { error: response.message };
     return;
   }
-  
+
   try {
     await next();
   } finally {
@@ -471,7 +472,7 @@ guardian.start();
 // Monitor background jobs
 async function processJob(jobData: any) {
   const startMetrics = guardian.getMetrics();
-  
+
   try {
     // Your job processing logic
     await heavyComputation(jobData);
@@ -525,7 +526,7 @@ metricsServer.start();
 setInterval(async () => {
   const metrics = guardian.getMetrics();
   const healthScore = guardian.getHealthScore();
-  
+
   await reportToCentralSystem({
     service: 'my-service',
     healthScore,
@@ -586,7 +587,7 @@ metricsServer.start();
 // Request tracking middleware
 app.use((req, res, next) => {
   guardian.trackRequest();
-  
+
   if (guardian.shouldRejectRequest()) {
     const response = guardian.getRejectionResponse();
     guardian.trackRequestComplete();
@@ -594,7 +595,7 @@ app.use((req, res, next) => {
       error: response.message,
     });
   }
-  
+
   res.on('finish', () => guardian.trackRequestComplete());
   next();
 });
@@ -642,15 +643,13 @@ import { join } from 'path';
 
 // Create worker pool for CPU-intensive tasks
 const workerPool = new WorkerPool(join(__dirname, 'worker.js'), {
-  poolSize: 4,           // 4 worker threads
-  maxQueueSize: 100,     // Max 100 queued tasks
+  poolSize: 4, // 4 worker threads
+  maxQueueSize: 100, // Max 100 queued tasks
 });
 
 // Process tasks
 async function processData(data: any[]) {
-  const results = await Promise.all(
-    data.map((item) => workerPool.run(item))
-  );
+  const results = await Promise.all(data.map((item) => workerPool.run(item)));
   return results;
 }
 
@@ -662,7 +661,7 @@ setInterval(() => {
     queueSize: stats.queueSize,
     availableWorkers: stats.availableWorkers,
   });
-  
+
   if (stats.queueSize > 50) {
     console.warn('Worker pool queue is getting full!');
   }
@@ -681,16 +680,19 @@ process.on('SIGTERM', async () => {
 ### 1. Configuration Tuning
 
 **Event Loop Thresholds:**
+
 - **Development**: 50-100ms (catch issues early)
 - **Production**: 100-200ms (balance between detection and false positives)
 - **CPU-intensive apps**: 200-500ms (higher tolerance)
 
 **Memory Limits:**
+
 - Set `rssLimit` based on your container/server limits
 - Set `heapLimit` to ~50-70% of available memory
 - Enable `driftDetectionEnabled` in production
 
 **Protection Thresholds:**
+
 - Set `eventLoopThreshold` for load shedding higher than warning threshold
 - Start shedding at 80-90% memory usage
 - Monitor and adjust based on your traffic patterns
@@ -761,6 +763,7 @@ guardian.on('error', (error) => {
 **Symptoms**: Constant warning events
 
 **Solutions**:
+
 1. Increase thresholds to match your application's normal behavior
 2. Check if warnings are legitimate (real performance issues)
 3. Adjust `intervalMs` to check less frequently
@@ -769,10 +772,10 @@ guardian.on('error', (error) => {
 // Increase thresholds
 const guardian = new Guardian({
   eventLoop: {
-    thresholdMs: 200,  // Was 100
+    thresholdMs: 200, // Was 100
   },
   memory: {
-    driftThreshold: 0.2,  // Was 0.1
+    driftThreshold: 0.2, // Was 0.1
   },
 });
 ```
@@ -782,6 +785,7 @@ const guardian = new Guardian({
 **Symptoms**: Requests being rejected too often
 
 **Solutions**:
+
 1. Increase load shedding thresholds
 2. Check if thresholds are appropriate for your workload
 3. Monitor `protectionActivated` events to understand triggers
@@ -791,8 +795,8 @@ const guardian = new Guardian({
 const guardian = new Guardian({
   protection: {
     loadShedding: {
-      eventLoopThreshold: 500,  // Was 200
-      memoryThreshold: 0.95,    // Was 0.9
+      eventLoopThreshold: 500, // Was 200
+      memoryThreshold: 0.95, // Was 0.9
     },
   },
 });
@@ -803,6 +807,7 @@ const guardian = new Guardian({
 **Symptoms**: Guardian itself using too much CPU
 
 **Solutions**:
+
 1. Increase `intervalMs` for monitors
 2. Disable monitors you don't need
 3. Reduce metrics history size
@@ -811,10 +816,10 @@ const guardian = new Guardian({
 // Reduce overhead
 const guardian = new Guardian({
   eventLoop: {
-    intervalMs: 5000,  // Check every 5 seconds instead of 1
+    intervalMs: 5000, // Check every 5 seconds instead of 1
   },
   gc: {
-    enabled: false,  // Disable if not needed
+    enabled: false, // Disable if not needed
   },
 });
 ```
@@ -824,6 +829,7 @@ const guardian = new Guardian({
 **Symptoms**: Memory growing but no warnings
 
 **Solutions**:
+
 1. Ensure `driftDetectionEnabled` is true
 2. Lower `driftThreshold` for more sensitivity
 3. Check if leak is in external memory (Buffers) vs heap
@@ -833,7 +839,7 @@ const guardian = new Guardian({
 const guardian = new Guardian({
   memory: {
     driftDetectionEnabled: true,
-    driftThreshold: 0.05,  // More sensitive (was 0.1)
+    driftThreshold: 0.05, // More sensitive (was 0.1)
   },
 });
 ```
@@ -851,12 +857,12 @@ const customHealthScore = () => {
   const metrics = guardian.getMetrics();
   const heuristic = guardian.getHeuristicEngine();
   const baseScore = heuristic.getHealthScore();
-  
+
   // Custom logic
   if (metrics.activeRequests > 1000) {
-    return baseScore * 0.8;  // Penalize high request count
+    return baseScore * 0.8; // Penalize high request count
   }
-  
+
   return baseScore;
 };
 ```
@@ -913,10 +919,142 @@ node_memory_heap_used_bytes ${metrics.memory.heapUsed}
 # TYPE node_guardian_health_score gauge
 node_guardian_health_score ${guardian.getHealthScore()}
   `.trim();
-  
+
   // Write to file or send to Prometheus
   writeFileSync('/tmp/metrics.prom', prometheusMetrics);
 });
+```
+
+---
+
+## Alerting
+
+Guardian can push notifications to external systems when runtime issues are detected. Alerts are dispatched on `warning`, `anomaly`, `trend`, and `protectionActivated` events.
+
+### Configuration
+
+```typescript
+const guardian = new Guardian({
+  alerting: {
+    enabled: true,
+    cooldownMs: 60000, // suppress duplicate alert types for 60s
+    channels: [
+      {
+        type: 'slack',
+        webhookUrl: 'https://hooks.slack.com/services/T.../B.../xxx',
+        channel: '#ops-alerts',
+        username: 'Runtime Guardian',
+        severityFilter: ['high', 'critical'],
+      },
+      {
+        type: 'pagerduty',
+        routingKey: 'your-events-api-v2-integration-key',
+        severityFilter: ['critical'],
+      },
+      {
+        type: 'webhook',
+        url: 'https://your-api.com/hooks/guardian',
+        method: 'POST',
+        headers: { Authorization: 'Bearer token' },
+      },
+    ],
+  },
+});
+```
+
+### Channel Types
+
+**Webhook** — Posts the raw `AlertPayload` as JSON to any URL.
+
+| Option           | Type                     | Default     | Description                   |
+| ---------------- | ------------------------ | ----------- | ----------------------------- |
+| `url`            | `string`                 | required    | Endpoint URL                  |
+| `method`         | `'POST' \| 'PUT'`        | `'POST'`    | HTTP method                   |
+| `headers`        | `Record<string, string>` | `undefined` | Custom headers                |
+| `severityFilter` | `AlertSeverity[]`        | all         | Only send matching severities |
+
+**Slack** — Formats alerts as color-coded attachments via Incoming Webhooks.
+
+| Option           | Type              | Default         | Description                   |
+| ---------------- | ----------------- | --------------- | ----------------------------- |
+| `webhookUrl`     | `string`          | required        | Slack webhook URL             |
+| `channel`        | `string`          | webhook default | Override channel              |
+| `username`       | `string`          | webhook default | Override bot name             |
+| `iconEmoji`      | `string`          | webhook default | Override bot icon             |
+| `severityFilter` | `AlertSeverity[]` | all             | Only send matching severities |
+
+Setup: Slack App → Incoming Webhooks → Add to channel → Copy URL.
+
+**PagerDuty** — Triggers incidents via Events API v2 with dedup support.
+
+| Option           | Type              | Default  | Description                   |
+| ---------------- | ----------------- | -------- | ----------------------------- |
+| `routingKey`     | `string`          | required | Events API v2 integration key |
+| `severityFilter` | `AlertSeverity[]` | all      | Only send matching severities |
+
+Setup: PagerDuty Service → Integrations → Events API v2 → Copy integration key.
+
+Severity mapping: `low` → info, `medium` → warning, `high` → error, `critical` → critical.
+
+### Cooldown
+
+Cooldown is per alert type. If `cooldownMs` is 60000 and an `eventLoopBlocked` alert fires, another `eventLoopBlocked` alert is suppressed for 60 seconds. Other alert types (e.g., `memorySpike`) are unaffected.
+
+### Runtime Channel Management
+
+```typescript
+const manager = guardian.getAlertManager();
+
+// Add a channel at runtime
+manager?.addChannel({
+  type: 'webhook',
+  name: 'backup-hook',
+  url: 'https://backup.example.com/alerts',
+});
+
+// Remove a channel
+manager?.removeChannel('backup-hook');
+
+// Test connectivity
+const result = await manager?.testChannel('Slack');
+console.log(result); // { channel: 'Slack', success: true, statusCode: 200 }
+```
+
+### Alert History
+
+```typescript
+const history = guardian.getAlertManager()?.getAlertHistory();
+// Returns the last 100 dispatched AlertPayload objects
+```
+
+### Observability
+
+```typescript
+const manager = guardian.getAlertManager();
+
+manager?.on('alertSent', (result) => {
+  console.log('Delivered:', result.channel, result.statusCode);
+});
+
+manager?.on('alertFailed', (result) => {
+  console.error('Failed:', result.channel, result.error);
+});
+```
+
+### Alert Payload Format
+
+Every alert delivered to webhooks has this shape:
+
+```json
+{
+  "id": "eventLoopBlocked-1704067200000",
+  "type": "eventLoopBlocked",
+  "severity": "high",
+  "title": "Event Loop Blocked",
+  "message": "Event loop delay exceeded threshold: 150ms > 100ms",
+  "metrics": { ... },
+  "timestamp": 1704067200000
+}
 ```
 
 ---
@@ -932,4 +1070,3 @@ Node Runtime Guardian provides:
 5. **Event-Driven**: Integrate easily with any Node.js application
 
 Start with the basic configuration and tune thresholds based on your application's behavior. Monitor the metrics and adjust as needed.
-
