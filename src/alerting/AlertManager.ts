@@ -81,7 +81,6 @@ export class AlertManager extends EventEmitter {
       return;
     }
 
-    // ── Warning events (event loop, memory, GC, thread pool) ──
     this.boundOnWarning = (data: WarningEvent) => {
       const alert = this.createAlertPayload(
         data.type,
@@ -92,12 +91,10 @@ export class AlertManager extends EventEmitter {
       );
       this.dispatchAlert(alert);
     };
-
-    // ── Anomaly events (spikes detected by HeuristicEngine) ──
     this.boundOnAnomaly = (data) => {
       const alert = this.createAlertPayload(
         data.type,
-        'high', // Anomalies are always high severity
+        'high',
         this.formatAnomalyTitle(data.type),
         data.message,
         data.metrics

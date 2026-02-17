@@ -4,13 +4,10 @@ import { Guardian } from '../../src/core/Guardian';
 import { WarningEvent, RuntimeMetrics } from '../../src/types';
 import * as httpClient from '../../src/alerting/httpsClient';
 
-// Mock HTTP so no real network calls happen
 jest.mock('../../src/alerting/httpsClient');
 const mockSendHttpRequest = httpClient.sendHttpRequest as jest.MockedFunction<
   typeof httpClient.sendHttpRequest
 >;
-
-// Shared fixture: a minimal RuntimeMetrics object
 const mockMetrics: RuntimeMetrics = {
   eventLoopDelay: { mean: 5, max: 10, min: 1, p50: 4, p95: 8, p99: 9 },
   memory: {
@@ -37,7 +34,6 @@ describe('AlertManager', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    // Resolve all HTTP calls as successful by default
     mockSendHttpRequest.mockResolvedValue({ statusCode: 200, body: 'ok' });
 
     guardian = new Guardian({
@@ -75,13 +71,12 @@ describe('AlertManager', () => {
   test('should dispatch alert when Guardian emits a warning', (done) => {
     const manager = new AlertManager(guardian, {
       enabled: true,
-      cooldownMs: 0, // Disable cooldown for testing
+      cooldownMs: 0,
       channels: [{ type: 'webhook', url: 'https://example.com/hook' }],
     });
 
     manager.start();
 
-    // Listen for the 'alertSent' event from the manager
     manager.on('alertSent', (result: AlertDeliveryResult) => {
       expect(result.success).toBe(true);
       expect(result.channel).toContain('Webhook');
@@ -89,7 +84,6 @@ describe('AlertManager', () => {
       done();
     });
 
-    // Simulate a warning event from Guardian
     const warning: WarningEvent = {
       type: 'eventLoopBlocked',
       message: 'Event loop delay: 150ms',
@@ -110,7 +104,6 @@ describe('AlertManager', () => {
     manager.start();
 
     manager.on('alertSent', () => {
-      // Inspect the payload that was sent
       const sentBody = JSON.parse(mockSendHttpRequest.mock.calls[0][0].body!);
       expect(sentBody.severity).toBe('high');
       manager.stop();
@@ -149,7 +142,7 @@ describe('AlertManager', () => {
   test('should suppress duplicate alerts within cooldown window', async () => {
     const manager = new AlertManager(guardian, {
       enabled: true,
-      cooldownMs: 60_000, // 60 second cooldown
+      cooldownMs: 60_000,
       channels: [{ type: 'webhook', url: 'https://example.com/hook' }],
     });
 
@@ -162,17 +155,11 @@ describe('AlertManager', () => {
       metrics: mockMetrics,
       timestamp: Date.now(),
     };
-
-    // Fire the same warning type twice rapidly
     guardian.emit('warning', warning);
-
-    // Small delay to let the first dispatch complete
     await new Promise((r) => setTimeout(r, 50));
 
     guardian.emit('warning', warning);
     await new Promise((r) => setTimeout(r, 50));
-
-    // Only one HTTP call should have been made (second was suppressed)
     expect(mockSendHttpRequest).toHaveBeenCalledTimes(1);
 
     manager.stop();
@@ -193,8 +180,6 @@ describe('AlertManager', () => {
     });
 
     manager.start();
-
-    // Emit a 'medium' severity warning — should NOT trigger the channel
     const warning: WarningEvent = {
       type: 'gcPressure',
       message: 'GC pressure rising',
@@ -205,8 +190,6 @@ describe('AlertManager', () => {
 
     guardian.emit('warning', warning);
     await new Promise((r) => setTimeout(r, 50));
-
-    // No HTTP call because severity doesn't match
     expect(mockSendHttpRequest).not.toHaveBeenCalled();
 
     manager.stop();
@@ -228,7 +211,6 @@ describe('AlertManager', () => {
     manager.on('alertSent', () => {
       sentCount++;
       if (sentCount === 2) {
-        // Both channels received the alert
         expect(mockSendHttpRequest).toHaveBeenCalledTimes(2);
         manager.stop();
         done();
