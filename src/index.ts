@@ -25,6 +25,13 @@ export { WorkerPool } from './worker/WorkerPool';
 // Metrics server
 export { MetricsServer } from './server/MetricsServer';
 
+export {
+  AlertManager,
+  WebhookChannel,
+  SlackChannel,
+  PagerDutyChannel,
+} from './alerting';
+
 // Types
 export * from './types';
 

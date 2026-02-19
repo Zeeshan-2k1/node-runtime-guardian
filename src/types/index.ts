@@ -1,3 +1,4 @@
+import { AlertingConfig } from '../alerting/AlertManager';
 import { RuntimeMetrics } from './metrics';
 
 /**
@@ -11,6 +12,7 @@ export interface GuardianConfig {
   protection?: ProtectionConfig;
   metricsServer?: MetricsServerConfig;
   workerPool?: WorkerPoolConfig;
+  alerting?: AlertingConfig;
 }
 
 /**
@@ -97,7 +99,9 @@ export type GuardianEvent =
   | 'eventLoopBlocked'
   | 'memoryDrift'
   | 'gcPressure'
-  | 'threadPoolSaturated';
+  | 'threadPoolSaturated'
+  | 'alertSent'
+  | 'alertFailed';
 
 /**
  * Event data for warnings
